@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker Omset Bulanan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f4f6fb; color: #1f2937; padding: 24px; min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 20px; color: #111827; }
+  .controls {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+    background: #fff; padding: 16px; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px;
+  }
+  .controls > div { display: flex; flex-direction: column; }
+  .controls label { font-size: 12px; color: #6b7280; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  select, input[type="number"], input[type="text"] {
+    padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+    font-size: 14px; background: #fff; font-family: inherit;
+  }
+  select:focus, input:focus { outline: none; border-color: #6366f1; }
+  .spacer { flex: 1; }
+  .btn {
+    padding: 8px 16px; border: none; border-radius: 8px;
+    font-size: 14px; cursor: pointer; font-weight: 500; font-family: inherit;
+  }
+  .btn-primary { background: #6366f1; color: #fff; }
+  .btn-primary:hover { background: #4f46e5; }
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; }
+  .btn-danger:hover { background: #fecaca; }
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .card {
+    background: #fff; padding: 14px 16px; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card .label { font-size: 11px; color: #6b7280; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card .value { font-size: 18px; font-weight: 700; color: #111827; }
+  .card.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+  .card.primary .label { color: rgba(255,255,255,0.85); }
+  .card.primary .value { color: #fff; }
+  .card.green .value { color: #059669; }
+  .card.red .value { color: #dc2626; }
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .settings .card { display: flex; flex-direction: column; }
+  .settings .card input { margin-top: 6px; }
+  .table-wrap {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    background: #f9fafb; padding: 12px; text-align: left;
+    font-size: 11px; color: #6b7280; text-transform: uppercase;
+    letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb;
+  }
+  tbody td { padding: 3px 6px; border-bottom: 1px solid #f3f4f6; }
+  tbody tr:hover { background: #fafbfc; }
+  tbody td:first-child {
+    text-align: center; font-weight: 600; color: #6b7280;
+    padding: 10px 8px; width: 50px;
+  }
+  tbody input {
+    width: 100%; padding: 8px 10px; border: 1px solid transparent;
+    border-radius: 6px; font-size: 14px; background: transparent; font-family: inherit;
+  }
+  tbody input:hover { background: #f9fafb; }
+  tbody input:focus { outline: none; border-color: #6366f1; background: #fff; }
+  tbody input[type="number"] { text-align: right; }
+  .footer-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: #9ca3af; margin-top: 16px; text-align: center; }
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .settings { grid-template-columns: 1fr; }
+    .card .value { font-size: 15px; }
+    .controls { flex-direction: column; align-items: stretch; }
+    .controls > div { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📊 Tracker Omset Bulanan</h1>
+
+  <div class="controls">
+    <div>
+      <label>Bulan</label>
+      <select id="month">
+        <option value="0">Januari</option><option value="1">Februari</option>
+        <option value="2">Maret</option><option value="3">April</option>
+        <option value="4">Mei</option><option value="5">Juni</option>
+        <option value="6">Juli</option><option value="7">Agustus</option>
+        <option value="8">September</option><option value="9">Oktober</option>
+        <option value="10">November</option><option value="11">Desember</option>
+      </select>
+    </div>
+    <div>
+      <label>Tahun</label>
+      <input type="number" id="year" value="2026" min="2020" max="2099" style="width:110px;">
+    </div>
+    <div class="spacer"></div>
+    <div style="flex-direction:row; gap:8px;">
+      <button class="btn btn-secondary" id="btnExport">Export CSV</button>
+      <button class="btn btn-danger" id="btnReset">Reset Bulan</button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="card primary"><div class="label">Total Omset</div><div class="value" id="sOmset">Rp 0</div></div>
+    <div class="card"><div class="label">Rata-rata Harian</div><div class="value" id="sAvg">Rp 0</div></div>
+    <div class="card"><div class="label">Hari Terisi</div><div class="value" id="sHari">0</div></div>
+    <div class="card"><div class="label">Total COGS</div><div class="value" id="sCogs">Rp 0</div></div>
+    <div class="card"><div class="label">Total Expend</div><div class="value" id="sExpend">Rp 0</div></div>
+    <div class="card"><div class="label">Laba Kotor</div><div class="value" id="sLabaKotor">Rp 0</div></div>
+    <div class="card"><div class="label">Bonus Karyawan</div><div class="value" id="sBonus">Rp 0</div></div>
+    <div class="card green"><div class="label">Laba Bersih</div><div class="value" id="sLabaBersih">Rp 0</div></div>
+  </div>
+
+  <div class="settings">
+    <div class="card">
+      <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;">Biaya Tetap (Rp)</label>
+      <input type="number" id="fixedCost" value="0" placeholder="0">
+    </div>
+    <div class="card">
+      <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;">Bonus Karyawan (% Laba Kotor)</label>
+      <input type="number" id="bonusPct" value="0" placeholder="0" step="0.1">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Omset (Rp)</th><th>COGS (Rp)</th><th>Expend (Rp)</th><th>Keterangan</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn btn-secondary" id="btnToday">📅 Isi Tanggal Hari Ini</button>
+  </div>
+  <p class="hint">Data otomatis tersimpan di browser kamu. Ganti bulan/tahun untuk lihat data lain.</p>
+</div>
+
+<script>
+const STORAGE_KEY = 'omset-tracker-v1';
+const fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+let state = loadState();
+let currentData = null;
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function monthKey(y, m) { return y + '-' + String(m + 1).padStart(2, '0'); }
+function getMonthData(y, m) {
+  const k = monthKey(y, m);
+  if (!state[k]) state[k] = { fixedCost: 0, bonusPercent: 0, rows: {} };
+  return state[k];
+}
+function rp(n) { return 'Rp ' + fmt.format(Math.round(n || 0)); }
+function getSelected() {
+  return {
+    y: parseInt(document.getElementById('year').value) || new Date().getFullYear(),
+    m: parseInt(document.getElementById('month').value) || 0
+  };
+}
+
+function loadMonth() {
+  const { y, m } = getSelected();
+  currentData = getMonthData(y, m);
+  document.getElementById('fixedCost').value = currentData.fixedCost || 0;
+  document.getElementById('bonusPct').value = currentData.bonusPercent || 0;
+  renderTable(y, m);
+  recalc();
+}
+
+function renderTable(y, m) {
+  const tbody = document.getElementById('tbody');
+  const days = new Date(y, m + 1, 0).getDate();
+  tbody.innerHTML = '';
+  for (let d = 1; d <= days; d++) {
+    const r = currentData.rows[d] || {};
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + d + '</td>' +
+      '<td><input type="number" inputmode="numeric" data-day="' + d + '" data-field="omset" value="' + (r.omset || '') + '" placeholder="0"></td>' +
+      '<td><input type="number" inputmode="numeric" data-day="' + d + '" data-field="cogs" value="' + (r.cogs || '') + '" placeholder="0"></td>' +
+      '<td><input type="number" inputmode="numeric" data-day="' + d + '" data-field="expend" value="' + (r.expend || '') + '" placeholder="0"></td>' +
+      '<td><input type="text" data-day="' + d + '" data-field="note" value="' + (r.note || '').replace(/"/g, '&quot;') + '" placeholder="catatan..."></td>';
+    tbody.appendChild(tr);
+  }
+}
+
+function recalc() {
+  const fixed = Number(document.getElementById('fixedCost').value) || 0;
+  const bonusPct = Number(document.getElementById('bonusPct').value) || 0;
+  currentData.fixedCost = fixed;
+  currentData.bonusPercent = bonusPct;
+
+  let omset = 0, cogs = 0, expend = 0, daysFilled = 0;
+  Object.keys(currentData.rows).forEach(function (d) {
+    const r = currentData.rows[d];
+    const o = Number(r.omset) || 0;
+    omset += o;
+    cogs += Number(r.cogs) || 0;
+    expend += Number(r.expend) || 0;
+    if (o > 0) daysFilled++;
+  });
+
+  const avg = daysFilled > 0 ? omset / daysFilled : 0;
+  const labaKotor = omset - cogs - expend;
+  const bonus = labaKotor * (bonusPct / 100);
+  const labaBersih = labaKotor - fixed - bonus;
+
+  document.getElementById('sOmset').textContent = rp(omset);
+  document.getElementById('sAvg').textContent = rp(avg);
+  document.getElementById('sHari').textContent = daysFilled;
+  document.getElementById('sCogs').textContent = rp(cogs);
+  document.getElementById('sExpend').textContent = rp(expend);
+  document.getElementById('sLabaKotor').textContent = rp(labaKotor);
+  document.getElementById('sBonus').textContent = rp(bonus);
+  document.getElementById('sLabaBersih').textContent = rp(labaBersih);
+
+  saveState();
+}
+
+// Events
+document.getElementById('tbody').addEventListener('input', function (e) {
+  const day = e.target.dataset.day;
+  const field = e.target.dataset.field;
+  if (!day || !field) return;
+  if (!currentData.rows[day]) currentData.rows[day] = {};
+  currentData.rows[day][field] = e.target.value;
+  recalc();
+});
+
+// Enter di field terakhir baris -> pindah ke baris berikutnya
+document.getElementById('tbody').addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  if (e.target.dataset.field !== 'note') return;
+  const d = parseInt(e.target.dataset.day);
+  const next = document.querySelector('input[data-day="' + (d + 1) + '"][data-field="omset"]');
+  if (next) { e.preventDefault(); next.focus(); }
+});
+
+document.getElementById('fixedCost').addEventListener('input', recalc);
+document.getElementById('bonusPct').addEventListener('input', recalc);
+document.getElementById('month').addEventListener('change', loadMonth);
+document.getElementById('year').addEventListener('change', loadMonth);
+
+document.getElementById('btnExport').addEventListener('click', function () {
+  const { y, m } = getSelected();
+  const days = new Date(y, m + 1, 0).getDate();
+  let omset = 0, cogs = 0, expend = 0;
+  let csv = 'Tanggal,Omset,COGS,Expend,Keterangan\n';
+  for (let d = 1; d <= days; d++) {
+    const r = currentData.rows[d] || {};
+    omset += Number(r.omset) || 0;
+    cogs += Number(r.cogs) || 0;
+    expend += Number(r.expend) || 0;
+    csv += d + '/' + String(m + 1).padStart(2, '0') + '/' + y + ',' +
+           (Number(r.omset) || 0) + ',' + (Number(r.cogs) || 0) + ',' +
+           (Number(r.expend) || 0) + ',"' + String(r.note || '').replace(/"/g, '""') + '"\n';
+  }
+  const fixed = currentData.fixedCost || 0;
+  const pct = currentData.bonusPercent || 0;
+  const labaKotor = omset - cogs - expend;
+  const bonus = labaKotor * (pct / 100);
+  csv += '\nTotal,' + omset + ',' + cogs + ',' + expend + ',\n';
+  csv += 'Biaya Tetap,' + fixed + ',,,\n';
+  csv += 'Bonus %,' + pct + ',,,\n';
+  csv += 'Laba Kotor,' + labaKotor + ',,,\n';
+  csv += 'Bonus Karyawan,' + bonus + ',,,\n';
+  csv += 'Laba Bersih,' + (labaKotor - fixed - bonus) + ',,,\n';
+
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'omset-' + y + '-' + String(m + 1).padStart(2, '0') + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('btnReset').addEventListener('click', function () {
+  if (!confirm('Yakin reset semua data bulan ini?')) return;
+  const { y, m } = getSelected();
+  delete state[monthKey(y, m)];
+  saveState();
+  loadMonth();
+});
+
+document.getElementById('btnToday').addEventListener('click', function () {
+  const now = new Date();
+  const { y, m } = getSelected();
+  if (now.getFullYear() !== y || now.getMonth() !== m) {
+    alert('Tanggal hari ini bukan di bulan yang sedang dibuka.');
+    return;
+  }
+  const inp = document.querySelector('input[data-day="' + now.getDate() + '"][data-field="omset"]');
+  if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+
+// Init
+(function () {
+  const now = new Date();
+  document.getElementById('year').value = now.getFullYear();
+  document.getElementById('month').value = now.getMonth();
+  loadMonth();
+})();
+</script>
+</body>
+</html>
